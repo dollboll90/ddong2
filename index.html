@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아우라 (Aura) - PC 맞춤형 AI 문체 변환기 (Proxy Mode)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae0fd',
+                            300: '#7cc7fb',
+                            400: '#38aaf7',
+                            500: '#0e8fe7',
+                            600: '#0270c9',
+                            700: '#0359a3',
+                            800: '#074c86',
+                            900: '#0c4070',
+                            950: '#07294a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for gorgeous icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter & Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom subtle scrollbar for cool desktop experience */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Wave animation for premium TTS player */
+        @keyframes subtle-wave {
+            0%, 100% { height: 4px; }
+            50% { height: 18px; }
+        }
+        .v-bar {
+            animation: subtle-wave 1.2s ease-in-out infinite;
+        }
+        .v-bar:nth-child(2) { animation-delay: 0.15s; }
+        .v-bar:nth-child(3) { animation-delay: 0.3s; }
+        .v-bar:nth-child(4) { animation-delay: 0.45s; }
+        .v-bar:nth-child(5) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3.5">
+                <div class="bg-brand-600 p-2 rounded-lg text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-lg font-bold text-slate-950 tracking-tight">아우라 (Aura)</span>
+                        <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-100">PROXY SECURED</span>
+                    </div>
+                    <span class="text-xs block text-slate-400 font-medium mt-0.5">상황과 대상에 맞춰 격을 높이는 AI 문체 어드바이저</span>
+                </div>
+            </div>
+            
+            <!-- Header actions (aligned PC-style) -->
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleHistoryModal()" class="flex items-center space-x-2 px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all text-xs font-semibold">
+                    <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+                    <span>변환 히스토리</span>
+                </button>
+                <div class="h-5 w-px bg-slate-200"></div>
+                <div class="flex items-center space-x-2 text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-md font-medium border border-slate-200/40">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Cloudflare Worker Proxy Enabled</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto px-6 py-6 flex flex-col">
+        <!-- Minimal Title Header -->
+        <div class="mb-5 border-b border-slate-200/60 pb-4">
+            <h1 class="text-xl font-bold text-slate-900">새로운 문체 작성하기</h1>
+            <p class="text-xs text-slate-500 mt-1">보안 프록시를 통해 구글 API 키 노출 걱정 없이 안전하게 고품질 맞춤 문체로 다듬어 줍니다.</p>
+        </div>
+
+        <!-- Desktop Grid (2 Column Widescreen) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-grow">
+            
+            <!-- LEFT PANEL: Configuration & Source (5 cols) -->
+            <section class="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl shadow-sm flex flex-col p-6 space-y-6">
+                
+                <!-- Quick Preset Row -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">업무용/일상 편의 템플릿</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="applyPreset('ill')" class="text-xs px-3 py-2 text-left rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-200 text-slate-700 transition-all flex items-center space-x-2">
+                            <span>🤒</span>
+                            <span class="truncate font-medium text-slate-600 hover:text-brand-900">오늘 아파서 결근</span>
+                        </button>
+                        <button onclick="applyPreset('door')" class="text-xs px-3 py-2 text-left rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-200 text-slate-700 transition-all flex items-center space-x-2">
+                            <span>🚪</span>
+                            <span class="truncate font-medium text-slate-600 hover:text-brand-900">문 꼭 닫기</span>
+                        </button>
+                        <button onclick="applyPreset('teeth')" class="text-xs px-3 py-2 text-left rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-200 text-slate-700 transition-all flex items-center space-x-2">
+                            <span>🪥</span>
+                            <span class="truncate font-medium text-slate-600 hover:text-brand-900">아이 양치 시키기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Source Text Input Area -->
+                <div class="flex flex-col flex-grow min-h-[160px]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="original-text" class="text-xs font-bold text-slate-700 flex items-center space-x-1">
+                            <span>원래 보내려던 글 내용</span>
+                            <span class="text-brand-600">*</span>
+                        </label>
+                        <span id="char-count" class="text-[11px] text-slate-400">0 / 1000자</span>
+                    </div>
+                    <textarea id="original-text" maxlength="1000" placeholder="상대방에게 전달하고 싶은 내용을 날것 그대로 입력해 주세요. (예: 주말에 보낸 서류 확인해 보시고 사인 좀 해서 메일로 다시 돌려주세요. 급해요.)"
+                        class="w-full flex-grow px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-slate-800 transition-all text-sm resize-none" oninput="updateCharCount()"></textarea>
+                </div>
+
+                <!-- Context Input Box -->
+                <div>
+                    <label for="situation-context" class="block text-xs font-bold text-slate-700 mb-1.5">상황 및 맥락 (선택)</label>
+                    <input type="text" id="situation-context" placeholder="예: 카카오톡 쪽지로 친절하게 요청, 직장 상사에게 메일로 정중히 조율"
+                        class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-slate-800 transition-all text-xs">
+                </div>
+
+                <!-- Advanced Target Selection (Premium Desktop Style) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">말투 수신자 (타켓층) 지정 <span class="text-brand-600">*</span></label>
+                    <div class="grid grid-cols-5 gap-2">
+                        <!-- Elementary -->
+                        <div onclick="selectAudience('elementary')" id="card-elementary" class="audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10">
+                            <div class="text-slate-400 mb-1 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-baby"></i>
+                            </div>
+                            <span class="block font-bold text-xs text-slate-700">초등학생</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5 truncate">쉬운비유/이모지</span>
+                        </div>
+
+                        <!-- Middle -->
+                        <div onclick="selectAudience('middle')" id="card-middle" class="audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10">
+                            <div class="text-slate-400 mb-1 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <span class="block font-bold text-xs text-slate-700">중학생</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5 truncate">반존대/프렌들리</span>
+                        </div>
+
+                        <!-- High -->
+                        <div onclick="selectAudience('high')" id="card-high" class="audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10">
+                            <div class="text-slate-400 mb-1 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <span class="block font-bold text-xs text-slate-700">고등학생</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5 truncate">존중과 지적 격려</span>
+                        </div>
+
+                        <!-- Adult (Default active) -->
+                        <div onclick="selectAudience('adult')" id="card-adult" class="audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10">
+                            <div class="text-slate-400 mb-1 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-briefcase"></i>
+                            </div>
+                            <span class="block font-bold text-xs text-slate-700">일반 성인</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5 truncate">비즈니스/정중함</span>
+                        </div>
+
+                        <!-- Senior -->
+                        <div onclick="selectAudience('senior')" id="card-senior" class="audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10">
+                            <div class="text-slate-400 mb-1 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-seedling"></i>
+                            </div>
+                            <span class="block font-bold text-xs text-slate-700">어르신</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5 truncate">최고극존칭/배려</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Trigger Button -->
+                <button onclick="startTransform()" id="submit-btn" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold rounded-lg transition-all shadow-sm flex items-center justify-center space-x-2 text-sm">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>AI 맞춤형 문체로 조율하기 (시작)</span>
+                </button>
+            </section>
+
+            <!-- RIGHT PANEL: Generation Result Workspace (7 cols) -->
+            <section class="lg:col-span-7 flex flex-col space-y-6">
+                <!-- Result Display Card -->
+                <div class="bg-white border border-slate-200/80 rounded-xl shadow-sm flex flex-col flex-grow min-h-[420px] overflow-hidden">
+                    <!-- Result Action Header Bar -->
+                    <div class="bg-slate-50 border-b border-slate-150 px-6 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2.5 h-2.5 rounded-full bg-brand-500 shadow-sm shadow-brand-200"></div>
+                            <span class="text-xs font-bold text-slate-500 tracking-wider uppercase">교정된 완벽한 문장 결과</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <button onclick="copyOutput()" id="copy-btn" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200 hover:text-slate-900 rounded-lg flex items-center space-x-1.5 transition-colors font-medium border border-slate-200/40" disabled>
+                                <i class="fa-regular fa-copy"></i>
+                                <span>텍스트 복사</span>
+                            </button>
+                            <button onclick="speakOutput()" id="speak-btn" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-brand-50 hover:text-brand-700 rounded-lg flex items-center space-x-1.5 transition-colors font-medium border border-slate-200/40" disabled>
+                                <i class="fa-solid fa-volume-high text-brand-500"></i>
+                                <span>AI 보이스 낭독</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inner Card Space -->
+                    <div class="flex-grow p-8 flex flex-col justify-between">
+                        <!-- State: Idle (Start Point) -->
+                        <div id="output-idle" class="flex flex-col items-center justify-center text-center my-auto space-y-3.5 py-12">
+                            <div class="w-16 h-16 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-brand-300">
+                                <i class="fa-solid fa-comment-dots text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-700 text-sm">입력된 문장이 없습니다.</p>
+                                <p class="text-xs text-slate-400 mt-1.5 max-w-sm mx-auto leading-relaxed">프록시 모드가 작동 중입니다. 왼쪽 보드에 원문과 대상을 입력하고 변환하기를 누르시면 안전한 경로로 변환 결과를 가져옵니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- State: Progress Spinner -->
+                        <div id="output-loading" class="hidden flex-col items-center justify-center text-center my-auto space-y-4 py-12">
+                            <div class="relative w-12 h-12">
+                                <div class="absolute inset-0 rounded-full border-[3px] border-slate-100"></div>
+                                <div class="absolute inset-0 rounded-full border-[3px] border-brand-500 border-t-transparent animate-spin"></div>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">보안 게이트웨이를 경유해 대상 수신 성향 보정 중...</p>
+                                <p class="text-xs text-slate-400 mt-1.5">안전하게 AI 서버와 통신 중입니다. 잠시만 기다려 주세요.</p>
+                            </div>
+                        </div>
+
+                        <!-- State: Beautiful Output Result -->
+                        <div id="output-success" class="hidden flex-col h-full justify-between space-y-6">
+                            <!-- Converted Result Content Box -->
+                            <div class="relative flex-grow">
+                                <div id="converted-text" class="text-slate-800 leading-relaxed font-medium whitespace-pre-wrap text-[15px]">
+                                    <!-- Dynamic response -->
+                                </div>
+                            </div>
+
+                            <!-- Integrated Luxury Waveform TTS Board -->
+                            <div id="tts-player" class="hidden bg-slate-50 border border-slate-150 rounded-xl p-4 mt-auto">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3.5">
+                                        <!-- Custom blue waveforms -->
+                                        <div id="waveform-indicator" class="flex items-end space-x-0.5 h-5 w-8">
+                                            <div class="v-bar w-1 bg-brand-500 rounded-full"></div>
+                                            <div class="v-bar w-1 bg-brand-400 rounded-full"></div>
+                                            <div class="v-bar w-1 bg-brand-600 rounded-full"></div>
+                                            <div class="v-bar w-1 bg-brand-300 rounded-full"></div>
+                                            <div class="v-bar w-1 bg-brand-500 rounded-full"></div>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs font-bold text-slate-700 flex items-center space-x-2" id="speaker-identity">
+                                                <span>AI 내레이터: Kore</span>
+                                            </div>
+                                            <div class="text-[10px] text-slate-400 mt-0.5" id="tts-status">말투 상황에 최적화된 오디오 로딩 및 준비 완료.</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="stopTTS()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-stop text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Meta tag row -->
+                            <div class="border-t border-slate-100 pt-4 flex items-center justify-between text-xs text-slate-500 mt-auto">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-circle-check text-brand-500"></i>
+                                    <span id="analysis-summary">대상 심리 분석 및 어조 보정 완료</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-brand-50 text-brand-700 px-2.5 py-1 rounded-md font-semibold border border-brand-100" id="applied-tag">성인</span>
+                                    <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md" id="char-summary">0자</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Mirror Compare Board (Always ready on desktop) -->
+                <div id="comparison-view" class="hidden bg-white border border-slate-200/80 rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-150 px-6 py-3">
+                        <h3 class="text-xs font-bold text-slate-700 flex items-center space-x-2">
+                            <i class="fa-solid fa-arrows-left-right text-brand-500"></i>
+                            <span>데스크톱 원문-변환본 양방향 비교</span>
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-2 divide-x divide-slate-150 text-xs">
+                        <div class="p-4 bg-slate-50/50">
+                            <span class="block font-bold text-slate-400 mb-2">기존 날것의 원문:</span>
+                            <p id="compare-source" class="text-slate-600 italic whitespace-pre-wrap leading-relaxed"></p>
+                        </div>
+                        <div class="p-4 bg-brand-50/10">
+                            <span class="block font-bold text-brand-600/80 mb-2">보정 적용 말투:</span>
+                            <p id="compare-target" class="text-brand-950 font-medium whitespace-pre-wrap leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Widescreen Sliding History Backdrop & Drawer -->
+    <div id="history-modal" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-end hidden transition-opacity duration-300 opacity-0">
+        <!-- History Panel Container (PC side drawer style) -->
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-150 flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-sm">작성 히스토리</h3>
+                </div>
+                <button onclick="toggleHistoryModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- List (Widescreen Scroll Area) -->
+            <div id="history-list" class="p-5 overflow-y-auto space-y-4 divide-y divide-slate-100 flex-grow">
+                <!-- Dynamically populated in JavaScript -->
+            </div>
+            
+            <!-- Footer controls -->
+            <div class="p-4 bg-slate-50 border-t border-slate-150 flex justify-between items-center text-xs">
+                <button onclick="clearAllHistory()" class="text-rose-600 hover:text-rose-700 font-bold flex items-center space-x-1">
+                    <i class="fa-regular fa-trash-can"></i>
+                    <span>기록 모두 삭제</span>
+                </button>
+                <button onclick="toggleHistoryModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition-colors">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PC Elegant Toast Message -->
+    <div id="toast-message" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center space-x-3 text-sm z-50 transition-all opacity-0 translate-y-4 pointer-events-none border border-slate-800">
+        <i class="fa-solid fa-circle-check text-brand-400" id="toast-icon"></i>
+        <span id="toast-text">복사가 완료되었습니다.</span>
+    </div>
+
+    <!-- Minimal Modern Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-400 mt-auto">
+        <div class="max-w-[1600px] mx-auto px-6 flex items-center justify-between">
+            <p>© 2026 아우라 (Aura) AI Studio. All rights reserved.</p>
+            <p class="flex items-center space-x-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>Secure Proxy Connection Verified</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Section -->
+    <script>
+        // Global App State
+        let selectedAudience = 'adult'; // default is general adult
+        let convertedTextCache = '';
+        let audioContext = null;
+        let activeAudioSource = null;
+
+        // Cloudflare Worker Proxy Base URL
+        const PROXY_URL = 'https://test.dollboll90.workers.dev';
+
+        // Base64 decoding functions
+        function decode(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        // PCM 16-bit to WAV converter wrapper
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            
+            // "RIFF" chunk descriptor
+            view.setUint32(0, 0x52494646, false); 
+            // file length - 8
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            // "WAVE" format
+            view.setUint32(8, 0x57415645, false);
+            // "fmt " sub-chunk
+            view.setUint32(12, 0x666d7420, false);
+            // chunk size
+            view.setUint32(16, 16, true);
+            // audio format (1 = PCM)
+            view.setUint16(20, 1, true);
+            // channel count (1 = mono)
+            view.setUint16(22, 1, true);
+            // sample rate
+            view.setUint32(24, sampleRate, true);
+            // byte rate (sample rate * block align)
+            view.setUint32(28, sampleRate * 2, true);
+            // block align
+            view.setUint16(32, 2, true);
+            // bits per sample
+            view.setUint16(34, 16, true);
+            // "data" sub-chunk
+            view.setUint32(36, 0x64617461, false);
+            // chunk size
+            view.setUint32(40, pcm16.length * 2, true);
+
+            // Write PCM audio raw samples
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            selectAudience('adult'); // default to adult target
+            initAudioContext();
+        };
+
+        // Safe Initialization of Web Audio Context
+        function initAudioContext() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            } catch (e) {
+                console.warn("Failed to initiate audio context: ", e);
+            }
+        }
+
+        // Modern Segmented Target Selection Logic
+        function selectAudience(audience) {
+            selectedAudience = audience;
+            
+            // Remove previous active state styling classes
+            document.querySelectorAll('.audience-card').forEach(card => {
+                card.className = "audience-card border border-slate-200 hover:border-brand-400 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-white hover:bg-brand-50/10";
+                const icon = card.querySelector('i');
+                if (icon) icon.className = icon.className.replace('text-brand-600', 'text-slate-400');
+            });
+
+            const activeCard = document.getElementById(`card-${audience}`);
+            activeCard.className = "audience-card border-2 border-brand-600 rounded-lg p-2.5 cursor-pointer text-center transition-all bg-brand-50/40";
+            
+            const activeIcon = activeCard.querySelector('i');
+            if (activeIcon) {
+                activeIcon.className = activeIcon.className.replace('text-slate-400', 'text-brand-600');
+            }
+        }
+
+        // Apply Practical Preset Templates
+        function applyPreset(presetType) {
+            const originalTextEl = document.getElementById('original-text');
+            const situationEl = document.getElementById('situation-context');
+
+            if (presetType === 'ill') {
+                originalTextEl.value = "나 오늘 머리 아프고 열나서 회사 못 갑니다. 오늘 해야 하는 일은 내일 출근해서 빠르게 할게요.";
+                situationEl.value = "직장 상사분에게 정중하고 부드럽게 지각 혹은 병가 통보";
+                selectAudience('adult');
+            } else if (presetType === 'door') {
+                originalTextEl.value = "에어컨 틀고 있으니까 제발 문 닫고 다녀라. 방 문 열고 다니면 용돈 깎는다.";
+                situationEl.value = "자녀 혹은 룸메이트에게 친근하면서 경각심 주는 메신저 경고";
+                selectAudience('elementary');
+            } else if (presetType === 'teeth') {
+                originalTextEl.value = "양치질 대충 하면 이 다 썩어서 치과 가서 돈 엄청 깨지고 엄청 아플 거야. 빨리 이 닦아라.";
+                situationEl.value = "아이 건강 지도를 위해 재미있고 긍정적으로 가르침";
+                selectAudience('elementary');
+            }
+
+            updateCharCount();
+            showToast('🪄 프리셋 템플릿 정보가 완벽히 로드되었습니다.');
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('original-text').value.length;
+            document.getElementById('char-count').innerText = `${len} / 1000자`;
+        }
+
+        // Core Transform Function (Triggers Gemini Translation via Cloudflare Worker Proxy)
+        async function startTransform() {
+            initAudioContext();
+            const originalText = document.getElementById('original-text').value.trim();
+            const situation = document.getElementById('situation-context').value.trim() || '일반 커뮤니케이션';
+
+            if (!originalText) {
+                showToast('⚠️ 변환할 원본 내용을 입력해 주세요!', 'rose');
+                document.getElementById('original-text').focus();
+                return;
+            }
+
+            // Set Loading UI
+            document.getElementById('output-idle').classList.add('hidden');
+            document.getElementById('output-success').classList.add('hidden');
+            document.getElementById('output-loading').classList.remove('hidden');
+            
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> <span>안전 프록시를 통해 통신하는 중...</span>`;
+
+            try {
+                const responseText = await callGeminiAPI(originalText, situation, selectedAudience);
+                convertedTextCache = responseText;
+
+                // Render Response and adjust layout parameters
+                const convertedTextEl = document.getElementById('converted-text');
+                if (selectedAudience === 'senior') {
+                    convertedTextEl.className = "text-slate-900 leading-relaxed font-bold whitespace-pre-wrap text-lg md:text-xl border-l-4 border-brand-500 pl-4 bg-brand-50/10 py-3";
+                } else {
+                    convertedTextEl.className = "text-slate-800 leading-relaxed font-medium whitespace-pre-wrap text-sm md:text-base";
+                }
+                convertedTextEl.innerText = responseText;
+
+                // Adjust controls & tags
+                document.getElementById('copy-btn').removeAttribute('disabled');
+                document.getElementById('speak-btn').removeAttribute('disabled');
+                
+                const tagEl = document.getElementById('applied-tag');
+                tagEl.innerText = getAudienceTag(selectedAudience);
+                tagEl.className = `px-2.5 py-1 rounded-md font-semibold text-xs ${getAudienceColorClasses(selectedAudience)}`;
+                document.getElementById('char-summary').innerText = `${responseText.length}자`;
+
+                // Update split double comparison side panels
+                document.getElementById('compare-source').innerText = originalText;
+                document.getElementById('compare-target').innerText = responseText;
+                document.getElementById('comparison-view').classList.remove('hidden');
+
+                // Switch UI states
+                document.getElementById('output-loading').classList.add('hidden');
+                document.getElementById('output-success').classList.remove('hidden');
+
+                // Save to History database
+                saveHistory(originalText, responseText, situation, selectedAudience);
+
+            } catch (err) {
+                console.error("Proxy Gemini API Conversion failed: ", err);
+                showToast('❌ 프록시 서버 통신 실패. 프록시 주소 설정 및 트래픽 양을 확인해 주세요.', 'rose');
+                document.getElementById('output-loading').classList.add('hidden');
+                document.getElementById('output-idle').classList.remove('hidden');
+            } finally {
+                submitBtn.removeAttribute('disabled');
+                submitBtn.innerHTML = `<i class="fa-solid fa-microchip"></i> <span>AI 맞춤형 문체로 조율하기 (시작)</span>`;
+            }
+        }
+
+        // Label generators
+        function getAudienceTag(aud) {
+            const labels = {
+                elementary: '초등학생 청중',
+                middle: '중학생 청중',
+                high: '고등학생 청중',
+                adult: '일반 성인',
+                senior: '어르신/윗사람'
+            };
+            return labels[aud] || '성인';
+        }
+
+        function getAudienceColorClasses(aud) {
+            const colors = {
+                elementary: 'bg-brand-100/50 text-brand-800 border border-brand-200',
+                middle: 'bg-brand-50 text-brand-800 border border-brand-200',
+                high: 'bg-slate-100 text-slate-800 border border-slate-200',
+                adult: 'bg-brand-600 text-white',
+                senior: 'bg-slate-900 text-white'
+            };
+            return colors[aud] || 'bg-slate-100 text-slate-800';
+        }
+
+        // Post request through the Cloudflare Worker Proxy URL
+        async function callGeminiAPI(original, context, audience) {
+            const systemPrompt = `당신은 대한민국 최고의 사회정신의학 기반 커뮤니케이션 연구가이자 대화법 컨설턴트입니다.
+입력된 [원문]과 [상황/맥락]을 기반으로, 상대방이 상처받지 않고 가장 기쁘게 설득되며, 심리적 편안함을 유지할 수 있는 최적의 어휘와 구조로 문장을 다시 작성(Rewriting)해 주세요.
+
+[타겟 청중별 맞춤형 설계 지침]:
+1. 초등학생 대상:
+   - 지나치게 어른스럽거나 어려운 한자 기반 어조(예: '권장', '이해')는 전면 배제하세요.
+   - 친근하고 따뜻한 구연동화 투(~해요, ~단다, ~지요 등)를 쓰고, 호기심을 유발할 수 있는 비유와 귀여운 이모지를 활용하세요.
+2. 중학생 대상:
+   - 사춘기 청소년 특성을 존중하여, 가르치려 들거나 유치한 톤을 전면 차단하세요.
+   - 격식보다는 대등한 친구처럼 다가가는 '수평적 해요체' 및 친밀한 격려 방식을 쓰세요.
+3. 고등학생 대상:
+   - 논리적 인격체로 존중해 주는 것이 핵심입니다.
+   - 합리적인 이유를 설명해 주며, 지치고 불안한 고등학생을 격려하는 사려 깊은 대화체를 적용해 주세요.
+4. 일반 성인 대상:
+   - 오타 및 군더더기 사족이 없는 극히 세련되고 지적인 비즈니스·일상 매너 어투(하십시오체 또는 정중한 해요체)로 재단하세요.
+5. 어르신/윗사람 대상:
+   - 가장 수준 높은 극존칭(하십시오체, 예: ~드리겠습니다, ~바랍니다, 연배를 깊이 고려한 조심스러운 표현)을 의무 사용하세요.
+   - 한 문장의 호흡을 한눈에 들어오도록 대폭 줄여서 가독성을 높여야 합니다.
+
+[응답 규칙]:
+반드시 교정이 최종 완료된 한국어 문체 본문 내용만 전달하세요. "결과입니다:" 같은 불필요한 마크다운 수식어나 사설은 절대로 덧붙이지 마세요.`;
+
+            const userQuery = `[원문]
+"${original}"
+
+[상황/맥락]
+"${context}"
+
+[대상 청중]
+"${getAudienceTag(audience)}"
+
+지정된 조건으로 완벽히 재작성해 주세요:`;
+
+            // Request targets the Proxy endpoint instead of direct Google API
+            const proxyEndpoint = `${PROXY_URL}/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const response = await fetch(proxyEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP Error Status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!responseText) throw new Error("Translation payload is empty");
+            
+            return responseText.trim();
+        }
+
+        // TTS Playback Pipeline (Routing through Cloudflare Proxy)
+        async function speakOutput() {
+            initAudioContext();
+            if (!convertedTextCache) return;
+
+            // Stop previously active voices
+            stopTTS();
+
+            let voiceName = "Zephyr"; 
+            let guidance = "";
+
+            // Voice configurations custom tailored for target group and tone
+            if (selectedAudience === 'elementary') {
+                voiceName = "Puck"; // Excitable/Upbeat
+                guidance = "Say enthusiastically with a bright and cute cheerful children-friendly Korean tone: ";
+            } else if (selectedAudience === 'middle') {
+                voiceName = "Leda"; // Youthful
+                guidance = "Say in a friendly, lighthearted and youthful young adult voice: ";
+            } else if (selectedAudience === 'high') {
+                voiceName = "Charon"; // Informative
+                guidance = "Say clearly, intelligently and calmly: ";
+            } else if (selectedAudience === 'adult') {
+                voiceName = "Kore"; // Firm/Standard
+                guidance = "Say in a highly professional, smooth, and standard formal corporate tone: ";
+            } else if (selectedAudience === 'senior') {
+                voiceName = "Sulafat"; // Warm & patient
+                guidance = "Say in a very warm, respectful, slow, polite and soothing gentle elder-friendly tone: ";
+            }
+
+            const speakBtn = document.getElementById('speak-btn');
+            speakBtn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> <span>프록시 음성 변환 중...</span>`;
+            speakBtn.disabled = true;
+
+            const speakerIdentity = document.getElementById('speaker-identity');
+            const ttsPlayer = document.getElementById('tts-player');
+            const ttsStatus = document.getElementById('tts-status');
+
+            speakerIdentity.innerHTML = `<span>AI 내레이터: <b>${voiceName}</b> (${getAudienceTag(selectedAudience)} 전문)</span>`;
+            ttsStatus.innerText = "프록시 게이트웨이에서 원격 오디오 스트림 조합 중...";
+            ttsPlayer.classList.remove('hidden');
+
+            try {
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `${guidance}${convertedTextCache}` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: voiceName }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                // Request TTS from the Proxy Endpoint
+                const proxyTtsEndpoint = `${PROXY_URL}/v1beta/models/gemini-2.5-flash-preview-tts:generateContent`;
+
+                const response = await fetch(proxyTtsEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`TTS HTTP Error Status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    let sampleRate = 24000; // Gemini defaults to 24kHz
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    if (rateMatch) {
+                        sampleRate = parseInt(rateMatch[1], 10);
+                    }
+
+                    const pcmBuffer = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmBuffer);
+                    
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    const audio = new Audio(audioUrl);
+                    audio.onended = () => {
+                        stopTTS();
+                    };
+
+                    activeAudioSource = audio;
+                    audio.play();
+
+                    ttsStatus.innerText = "안전하게 버퍼링된 오디오 스트림이 재생 중입니다.";
+                    document.getElementById('waveform-indicator').classList.remove('opacity-40');
+                } else {
+                    throw new Error("Unable to capture correct audio response stream from proxy");
+                }
+
+            } catch (err) {
+                console.error("TTS Pipeline proxy error: ", err);
+                showToast("❌ 음성 프록시 게이트웨이 지연이 발생했습니다.", 'rose');
+                ttsPlayer.classList.add('hidden');
+            } finally {
+                speakBtn.innerHTML = `<i class="fa-solid fa-volume-high text-brand-500"></i> <span>AI 보이스 낭독</span>`;
+                speakBtn.removeAttribute('disabled');
+            }
+        }
+
+        function stopTTS() {
+            if (activeAudioSource) {
+                try {
+                    activeAudioSource.pause();
+                } catch (e) {}
+                activeAudioSource = null;
+            }
+            document.getElementById('tts-player').classList.add('hidden');
+        }
+
+        // Local History Repository (PC optimization)
+        function saveHistory(original, result, context, audience) {
+            let historyList = [];
+            try {
+                historyList = JSON.parse(localStorage.getItem('aura_history_pc') || '[]');
+            } catch (e) {}
+
+            const newItem = {
+                id: Date.now(),
+                date: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+                original: original,
+                result: result,
+                context: context,
+                audience: audience
+            };
+
+            historyList.unshift(newItem); 
+            if (historyList.length > 20) historyList.pop(); // Max cap
+
+            localStorage.setItem('aura_history_pc', JSON.stringify(historyList));
+            renderHistoryUI();
+        }
+
+        function renderHistoryUI() {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem('aura_history_pc') || '[]');
+            } catch (e) {}
+
+            const historyContainer = document.getElementById('history-list');
+            
+            if (list.length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 text-xs">
+                        <i class="fa-solid fa-folder-open text-3xl mb-3 block text-slate-300"></i>
+                        저장되어 있는 이전 문체 변환 기록이 비어있습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            historyContainer.innerHTML = list.map(item => `
+                <div class="py-3.5 first:pt-0 last:pb-0">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold text-slate-400">${item.date}</span>
+                        <span class="text-[9px] px-2 py-0.5 rounded font-bold ${getAudienceColorClasses(item.audience)}">${getAudienceTag(item.audience)}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 line-clamp-1 mb-1">상황: ${item.context || '없음'}</p>
+                    <p class="text-xs text-slate-500 line-clamp-2 hover:line-clamp-none cursor-pointer leading-relaxed" onclick="restoreHistory(${item.id})">
+                        ${item.result}
+                    </p>
+                    <div class="flex justify-end space-x-2 mt-2">
+                        <button onclick="restoreHistory(${item.id})" class="text-[10px] text-brand-600 hover:underline font-bold">이 편집판으로 복구</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function restoreHistory(id) {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem('aura_history_pc') || '[]');
+            } catch (e) {}
+
+            const found = list.find(x => x.id === id);
+            if (found) {
+                document.getElementById('original-text').value = found.original;
+                document.getElementById('situation-context').value = found.context;
+                selectAudience(found.audience);
+                updateCharCount();
+                toggleHistoryModal();
+                showToast("📦 과거 편집 대기열을 불러와 동기화 완료했습니다.");
+            }
+        }
+
+        function clearAllHistory() {
+            if (confirm("정말 전체 문체 보정 기록 데이터를 제거하시겠습니까?")) {
+                localStorage.removeItem('aura_history_pc');
+                renderHistoryUI();
+                showToast("🗑️ 전체 데이터베이스가 안전하게 정리되었습니다.", 'rose');
+            }
+        }
+
+        function toggleHistoryModal() {
+            const modal = document.getElementById('history-modal');
+            const drawer = modal.querySelector('.transform');
+            
+            if (modal.classList.contains('hidden')) {
+                renderHistoryUI();
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.add('opacity-100');
+                    modal.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                    drawer.classList.add('translate-x-0');
+                }, 10);
+            } else {
+                modal.classList.add('opacity-0');
+                modal.classList.remove('opacity-100');
+                drawer.classList.add('translate-x-full');
+                drawer.classList.remove('translate-x-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Smart Desktop Clipboard Copy Bypass
+        function copyOutput() {
+            if (!convertedTextCache) return;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = convertedTextCache;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("📋 AI 문체 변환 결과가 클립보드에 깔끔하게 복사되었습니다.");
+            } catch (err) {
+                console.error("Native copy bypass error: ", err);
+                showToast("시스템 복사 실패. 우측 결과 텍스트를 마우스 드래그해 복사하세요.", "rose");
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Action Toast Feed
+        function showToast(message, type = 'brand') {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastText.innerText = message;
+
+            if (type === 'rose') {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-rose-400";
+                toast.className = "fixed bottom-6 right-6 bg-slate-900 border border-slate-800 text-slate-100 px-5 py-3 rounded-xl shadow-xl flex items-center space-x-3 text-sm z-50 transition-all opacity-100 translate-y-0";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-brand-400";
+                toast.className = "fixed bottom-6 right-6 bg-slate-900 border border-slate-800 text-white px-5 py-3 rounded-xl shadow-xl flex items-center space-x-3 text-sm z-50 transition-all opacity-100 translate-y-0";
+            }
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
